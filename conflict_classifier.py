@@ -1,8 +1,4 @@
-import os
-
-import ollama
-
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
+from llm import chat
 import re
 from fpdf import FPDF
 from datetime import datetime
@@ -39,12 +35,9 @@ What is the conflict level and why?
 """
 
     try:
-        response = ollama.chat(model=OLLAMA_MODEL, messages=[
-            {"role": "user", "content": prompt}
-        ])
-        return response['message']['content']
+        return chat(prompt)
     except Exception as e:
-        return f"⚠️ Error using LLaMA model: {e}"
+        return f"⚠️ Error calling the language model: {e}"
 
 # --- Conflict check from legal brief ---
 def detect_conflicts_in_brief(brief_text, known_arbitrator):
@@ -60,10 +53,7 @@ Text:
 What is the conflict type and reasoning?
 """
     try:
-        response = ollama.chat(model=OLLAMA_MODEL, messages=[
-            {"role": "user", "content": prompt}
-        ])
-        return response['message']['content']
+        return chat(prompt)
     except Exception as e:
         return f"⚠️ Error detecting conflict in brief: {e}"
 
@@ -89,7 +79,9 @@ def export_conflict_to_pdf(arbitrator_name, lawyer_name, result_text, path="conf
     pdf.ln(10)
 
     for line in result_text.split("\n"):
-        pdf.multi_cell(0, 10, txt=line)
+        # The built-in PDF fonts are Latin-1 only; drop emoji and other characters they can't draw.
+        safe = line.replace("**", "").encode("latin-1", "ignore").decode("latin-1")
+        pdf.multi_cell(0, 10, txt=safe)
 
     pdf.output(path)
     return path

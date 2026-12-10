@@ -4,6 +4,21 @@ A GenAI-powered tool to help legal professionals identify potential conflicts of
 
 ---
 
+
+## Try it online
+
+The app runs on Streamlit Community Cloud (free) with Google Gemini as the language model and an in-memory graph, so
+no database or local model is needed. Click **Load a sample case**, then **Analyze conflict** to see a rating,
+the similarity score, a dated affiliation timeline and the relationship graph.
+
+Deploy your own copy:
+1. Create a free Gemini API key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey).
+2. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub, click **Create app**, choose this repo,
+   branch `main`, main file `app.py`.
+3. Under **Advanced settings → Secrets**, add `GEMINI_API_KEY = "your-key"` and deploy.
+
+Locally, leave `GEMINI_API_KEY` unset to use Ollama, and set `NEO4J_URI` to store the graph in Neo4j.
+
 ## 🚀 Features
 
 - 🧠 **AI-Powered Conflict Analysis** using LLaMA (Mistral) based on IBA guidelines

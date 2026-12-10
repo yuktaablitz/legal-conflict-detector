@@ -2,12 +2,9 @@ import requests
 from bs4 import BeautifulSoup
 from urllib.parse import unquote, urlparse, parse_qs
 import re
-import os
-
-import ollama
-
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "mistral")
 import streamlit as st
+
+from llm import chat
 
 # ---- DuckDuckGo search with filtering ----
 def duckduckgo_search(name):
@@ -54,10 +51,7 @@ Text:
 {raw_text[:1000]}
 """
     try:
-        response = ollama.chat(model=OLLAMA_MODEL, messages=[
-            {"role": "user", "content": prompt}
-        ])
-        summary = response['message']['content'].strip()
+        summary = chat(prompt)
         st.session_state.setdefault("debug_summaries", []).append(summary[:300])
         return summary
     except Exception as e:
@@ -83,7 +77,9 @@ def auto_extract_and_summarize_bio(name, role=None):
             break
 
     st.session_state["debug_best_summary"] = best_summary[:300]
-    if role in ("arbitrator", "lawyer"):
-        st.session_state[f"{role}_bio"] = best_summary  # 🪄 Instant population
+    key = {"arb": "arb", "arbitrator": "arb", "lawyer": "lawyer"}.get(role)
+    if key:
+        st.session_state[f"{key}_bio"] = best_summary  # fills the form's text box
+        st.session_state[f"{key}_sources"] = previews
 
     return best_summary, previews

@@ -10,4 +10,5 @@ neo4j
 pyvis
 networkx
 ollama
+google-genai
 python-dotenv
